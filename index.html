@@ -6,166 +6,159 @@
     <title>Visual Studio Code</title>
     <link rel="icon" type="image/x-icon" href="https://code.visualstudio.com/favicon.ico">
     
+    <!-- Monaco Editor & Codicons -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
-    
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.36/dist/codicon.css">
 
     <style>
+        :root {
+            --vscode-bg: #1f1f1f;
+            --vscode-sidebar-bg: #181818;
+            --vscode-activity-bg: #181818;
+            --vscode-statusbar-bg: #007acc;
+            --vscode-border: #2b2b2b;
+            --vscode-text: #cccccc;
+            --vscode-hover: #2a2d2e;
+            --vscode-active: #37373d;
+        }
+
         body {
             margin: 0; padding: 0;
             font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #1f1f1f; color: #cccccc;
+            background-color: var(--vscode-bg); color: var(--vscode-text);
             display: flex; flex-direction: column; height: 100vh; overflow: hidden;
             user-select: none; -webkit-font-smoothing: antialiased;
         }
 
-        /* --- BARRA SUPERIOR (NAV DE RUTA REAL) --- */
+        /* --- TÍTULO Y BARRA SUPERIOR --- */
         .title-bar {
-            height: 45px; background-color: #1f1f1f; display: flex; align-items: center;
-            justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #2b2b2b; font-size: 13px;
+            height: 35px; background-color: #181818; display: flex; align-items: center;
+            justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--vscode-border); font-size: 12px;
         }
-        .title-left { display: flex; align-items: center; gap: 12px; }
-        .title-left img { width: 26px; height: 26px; object-fit: contain; }
-        .nav-controls { display: flex; gap: 4px; color: #858585; margin-left: 10px; font-size: 16px;}
-        .nav-controls i { padding: 4px; cursor: pointer; border-radius: 4px; }
+        .title-left { display: flex; align-items: center; gap: 8px; }
+        .title-left img { width: 16px; height: 16px; object-fit: contain; }
+        .nav-controls { display: flex; gap: 2px; color: #858585; }
+        .nav-controls i { padding: 4px; cursor: pointer; border-radius: 4px; font-size: 14px; }
         .nav-controls i:hover { color: #fff; background-color: #2d2d2d; }
         .title-center {
-            color: #cccccc; flex-grow: 1; text-align: center; max-width: 600px;
-            background-color: #2c2c2c; padding: 6px 16px; border-radius: 6px;
-            border: 1px solid #3c3c3c; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px;
+            color: #999; flex-grow: 1; text-align: center; max-width: 500px;
+            background-color: #2c2c2c; padding: 3px 12px; border-radius: 4px;
+            border: 1px solid #3c3c3c; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px;
         }
-        .title-right { display: flex; gap: 12px; color: #858585; font-size: 16px; width: 120px; justify-content: flex-end; }
+        .title-right { display: flex; gap: 8px; color: #858585; font-size: 14px; width: 100px; justify-content: flex-end; }
         .title-right i { cursor: pointer; padding: 4px; }
         .title-right i:hover { color: #fff; }
 
         .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
 
-        /* --- BARRA LATERAL IZQUIERDA (ICONOS ENORMES A 32PX) --- */
+        /* --- BARRA DE ACTIVIDADES (IZQUIERDA) --- */
         .activity-bar {
-            width: 64px; background-color: #181818; display: flex; flex-direction: column;
-            justify-content: space-between; align-items: center; padding: 10px 0; border-right: 1px solid #2b2b2b; z-index: 3;
+            width: 48px; background-color: var(--vscode-activity-bg); display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center; padding: 4px 0; border-right: 1px solid var(--vscode-border); z-index: 3;
         }
-        .activity-top, .activity-bottom { display: flex; flex-direction: column; width: 100%; align-items: center; gap: 4px; }
+        .activity-top, .activity-bottom { display: flex; flex-direction: column; width: 100%; align-items: center; }
         .act-icon {
-            font-size: 32px; color: #858585; cursor: pointer; width: 100%; height: 60px;
+            font-size: 22px; color: #858585; cursor: pointer; width: 100%; height: 48px;
             display: flex; align-items: center; justify-content: center; position: relative;
         }
         .act-icon:hover { color: #e1e1e1; }
-        .act-icon.active { color: #ffffff; background-color: #1f1f1f; }
+        .act-icon.active { color: #ffffff; background-color: transparent; }
         .act-icon.active::before {
-            content: ""; position: absolute; left: 0; top: 15%; height: 70%; width: 3px; background-color: #007acc;
+            content: ""; position: absolute; left: 0; top: 15%; height: 70%; width: 2px; background-color: #ffffff;
         }
 
-        /* --- CONTENEDOR EXPLORADOR --- */
-        .sidebar { width: 300px; background-color: #181818; border-right: 1px solid #2b2b2b; display: flex; flex-direction: column; }
+        /* --- BARRA LATERAL (EXPLORADOR) --- */
+        .sidebar { width: 260px; background-color: var(--vscode-sidebar-bg); border-right: 1px solid var(--vscode-border); display: flex; flex-direction: column; }
         .panel-content { display: none; height: 100%; flex-direction: column; }
         .panel-content.active { display: flex; }
-        .sidebar-header { padding: 10px 16px; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #bbbbbb; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header { padding: 12px 16px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #bbbbbb; display: flex; justify-content: space-between; align-items: center; letter-spacing: 0.5px; }
         
-        /* Acciones de la cabecera en gris pequeño tal cual el real */
         .sidebar-section-title {
-            background-color: #1f1f1f; padding: 6px 16px; font-size: 11px; font-weight: bold;
+            background-color: #252526; padding: 6px 16px; font-size: 11px; font-weight: 600;
             text-transform: uppercase; color: #bbbbbb; display: flex; justify-content: space-between; align-items: center;
-            border-top: 1px solid #2b2b2b; border-bottom: 1px solid #2b2b2b;
+            border-top: 1px solid var(--vscode-border); border-bottom: 1px solid var(--vscode-border);
         }
-        .section-actions-grey { display: flex; gap: 8px; color: #858585; font-size: 14px; }
+        .section-actions-grey { display: flex; gap: 4px; color: #858585; font-size: 14px; }
         .section-actions-grey i { cursor: pointer; padding: 2px; border-radius: 3px; }
         .section-actions-grey i:hover { color: #fff; background-color: #333333; }
 
-        /* Botones laterales cuando el workspace está vacío */
-        .empty-explorer-container { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-        .empty-explorer-text { font-size: 13px; color: #8c8c8c; line-height: 18px; margin-bottom: 5px; }
+        .empty-explorer-container { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .empty-explorer-text { font-size: 12px; color: #8c8c8c; line-height: 16px; }
         
-        /* Estilos de botones de llamada a la acción en la barra lateral */
         .btn-sidebar-action {
-            background-color: #007acc; color: #ffffff; border: none;
-            padding: 8px 12px; font-size: 13px; border-radius: 2px; text-align: center;
+            background-color: #0e639c; color: #ffffff; border: none;
+            padding: 6px 10px; font-size: 12px; border-radius: 2px; text-align: center;
             cursor: pointer; font-weight: 500;
         }
-        .btn-sidebar-action:hover { background-color: #0062a3; }
-        .btn-sidebar-secondary {
-            background-color: #2c2c2c; color: #cccccc; border: 1px solid #3c3c3c;
-            padding: 8px 12px; font-size: 13px; border-radius: 2px; text-align: center;
-            cursor: pointer; margin-top: 2px;
-        }
-        .btn-sidebar-secondary:hover { background-color: #3c3c3c; color: #fff; }
-
-        /* Árbol del explorador activo */
+        .btn-sidebar-action:hover { background-color: #1177bb; }
+        
         .file-tree { padding: 4px 0; overflow-y: auto; display: none; }
-        .file-item { display: flex; align-items: center; padding: 6px 16px; font-size: 14px; cursor: pointer; color: #cccccc; gap: 10px; }
-        .file-item:hover { background-color: #2a2d2e; }
-        .file-item.active { background-color: #37373d; color: #ffffff; }
-        
-        /* COLOR DE ICONOS EXCLUSIVOS REALES (Última versión) */
-        .icon-js { color: #f1e05a; font-weight: bold; font-style: normal; font-size: 13px; }
-        .icon-html { color: #e34c26; font-size: 14px; }
-        .icon-css { color: #569cd6; font-size: 14px; }
-        .icon-json { color: #cbdc43; font-size: 14px; }
+        .file-item { display: flex; align-items: center; padding: 4px 16px; font-size: 13px; cursor: pointer; color: #cccccc; gap: 6px; }
+        .file-item:hover { background-color: var(--vscode-hover); }
+        .file-item.active { background-color: var(--vscode-active); color: #ffffff; }
 
-        /* --- PANELES DE EDICIÓN --- */
-        .editor-area { flex: 1; background-color: #1f1f1f; display: flex; flex-direction: column; position: relative; }
-        .tabs-container { height: 40px; background-color: #181818; display: flex; overflow-x: auto; border-bottom: 1px solid #2b2b2b;}
-        .tab { display: flex; align-items: center; padding: 0 16px; background-color: #181818; color: #8c8c8c; border-right: 1px solid #252526; font-size: 13px; cursor: pointer; gap: 10px; height: 100%; box-sizing: border-box; }
-        .tab.active { background-color: #1f1f1f; color: #ffffff; border-top: 2px solid #007acc; }
+        /* Iconos de Ficheros */
+        .icon-js { color: #f1e05a; font-size: 13px; font-weight: bold; }
+        .icon-html { color: #e34c26; font-size: 13px; }
+        .icon-css { color: #569cd6; font-size: 13px; }
+        .icon-json { color: #cbcb41; font-size: 13px; }
+
+        /* --- ZONA DE EDITOR Y PESTAÑAS --- */
+        .editor-area { flex: 1; background-color: var(--vscode-bg); display: flex; flex-direction: column; position: relative; }
+        .tabs-container { height: 35px; background-color: #2d2d2d; display: flex; overflow-x: auto; border-bottom: 1px solid var(--vscode-border); }
+        .tab { display: flex; align-items: center; padding: 0 12px; background-color: #2d2d2d; color: #969696; border-right: 1px solid #252526; font-size: 13px; cursor: pointer; gap: 8px; height: 100%; box-sizing: border-box; }
+        .tab.active { background-color: var(--vscode-bg); color: #ffffff; border-top: 1px solid #007acc; }
         .tab .close-icon { font-size: 12px; border-radius: 3px; padding: 2px; }
-        .tab .close-icon:hover { background-color: #333333; color: #ffffff; }
+        .tab .close-icon:hover { background-color: #444; color: #fff; }
 
-        /* --- PANTALLA WELCOME COMPLETA ORIGINAL --- */
-        .welcome-screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: #1f1f1f; z-index: 5; display: flex; padding: 50px; gap: 60px; overflow-y: auto; }
-        .welcome-left { flex: 1.2; display: flex; flex-direction: column; gap: 24px; }
-        .welcome-title { font-size: 40px; font-weight: 300; color: #ffffff; margin: 0; }
-        .welcome-subtitle { font-size: 16px; color: #8c8c8c; margin: 0; }
-        .welcome-grid { display: flex; flex-direction: column; gap: 24px; margin-top: 10px; }
-        .welcome-group { display: flex; flex-direction: column; gap: 8px; }
-        .group-title { font-size: 14px; font-weight: 600; color: #e1e1e1; border-bottom: 1px solid #2b2b2b; padding-bottom: 6px; margin-bottom: 6px;}
+        /* --- PANTALLA DE BIENVENIDA --- */
+        .welcome-screen { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--vscode-bg); z-index: 5; display: flex; padding: 40px; gap: 50px; overflow-y: auto; }
+        .welcome-left { flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 600px; }
+        .welcome-title { font-size: 32px; font-weight: 300; color: #ffffff; margin: 0; }
+        .welcome-subtitle { font-size: 14px; color: #8c8c8c; margin: 0; }
+        .welcome-group { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .group-title { font-size: 13px; font-weight: 600; color: #bbbbbb; margin-bottom: 4px; }
         
-        /* Botones azules nativos de acciones principales de inicio */
-        .welcome-blue-layout { display: flex; flex-direction: column; gap: 8px; max-width: 380px; margin-top: 5px; }
+        .welcome-blue-layout { display: flex; flex-direction: column; gap: 6px; }
         .btn-welcome-primary {
-            background-color: #007acc; color: #ffffff; border: none; padding: 10px 16px;
-            font-size: 14px; font-family: inherit; border-radius: 2px; cursor: pointer;
-            display: flex; align-items: center; gap: 10px; font-weight: 500; text-align: left;
+            background: transparent; color: #3794ff; border: none; padding: 4px 0;
+            font-size: 13px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 8px;
         }
-        .btn-welcome-primary:hover { background-color: #0062a3; }
-        .btn-welcome-primary i { font-size: 18px; }
-
-        .welcome-right { flex: 0.8; display: flex; flex-direction: column; gap: 20px; border-left: 1px solid #2b2b2b; padding-left: 40px; }
-        .walkthrough-card { background-color: #181818; border: 1px solid #2b2b2b; border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
-        .walkthrough-card:hover { border-color: #3c3c3c; }
-        .walkthrough-title { font-size: 14px; font-weight: 600; color: #fff; }
-        .walkthrough-desc { font-size: 12px; color: #8c8c8c; line-height: 16px; }
+        .btn-welcome-primary:hover { color: #61afef; text-decoration: underline; }
 
         #monaco-root { flex: 1; width: 100%; height: 100%; }
 
-        /* --- MODAL INTERNO IN-APP --- */
-        .app-modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding-top: 60px; }
-        .modal-box { background-color: #1f1f1f; width: 450px; max-width: 90%; border: 1px solid #3c3c3c; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.6); display: flex; flex-direction: column; overflow: hidden; }
-        .modal-header { padding: 12px 16px; background-color: #181818; font-size: 13px; font-weight: bold; border-bottom: 1px solid #2b2b2b;}
-        .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-        .modal-body input { background-color: #2c2c2c; color: #ffffff; border: 1px solid #3c3c3c; padding: 8px 12px; font-size: 14px; border-radius: 4px; outline: none; }
+        /* --- MODAL --- */
+        .app-modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); z-index: 100; display: none; align-items: flex-start; justify-content: center; padding-top: 80px; }
+        .modal-box { background-color: #252526; width: 400px; border: 1px solid #454545; border-radius: 4px; box-shadow: 0 4px 20px rgba(0,0,0,0.7); display: flex; flex-direction: column; overflow: hidden; }
+        .modal-header { padding: 10px 14px; background-color: #2d2d2d; font-size: 12px; font-weight: bold; border-bottom: 1px solid var(--vscode-border); }
+        .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .modal-body input { background-color: #1e1e1e; color: #ffffff; border: 1px solid #3c3c3c; padding: 6px 10px; font-size: 13px; border-radius: 2px; outline: none; }
         .modal-body input:focus { border-color: #007acc; }
-        .modal-footer { padding: 12px 16px; display: flex; justify-content: flex-end; gap: 10px; background-color: #181818; }
-        .btn-secondary { background-color: #313131; color: #ffffff; border: 1px solid #414141; padding: 6px 14px; font-size: 13px; border-radius: 4px; cursor: pointer; }
+        .modal-footer { padding: 10px 14px; display: flex; justify-content: flex-end; gap: 8px; background-color: #2d2d2d; }
+        .btn-secondary { background-color: #3c3c3c; color: #ffffff; border: none; padding: 5px 12px; font-size: 12px; border-radius: 2px; cursor: pointer; }
 
-        /* --- BARRA INFERIOR GRIS MODERN --- */
-        .status-bar { height: 22px; background-color: #1f1f1f; color: #cccccc; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: 12px; border-top: 1px solid #2b2b2b; z-index: 4; }
-        .status-left, .status-right { display: flex; align-items: center; gap: 14px; }
-        .status-item { display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 0 6px; height: 22px; }
-        .status-item:hover { background-color: #2d2d2d; color: #fff; }
+        /* --- BARRA DE ESTADO INFERIOR CON LIVE SERVER --- */
+        .status-bar { height: 22px; background-color: #007acc; color: #ffffff; display: flex; justify-content: space-between; align-items: center; padding: 0 6px; font-size: 11px; z-index: 4; }
+        .status-left, .status-right { display: flex; align-items: center; gap: 8px; }
+        .status-item { display: flex; align-items: center; gap: 3px; cursor: pointer; padding: 0 4px; height: 22px; }
+        .status-item:hover { background-color: rgba(255,255,255,0.2); }
+        .live-server-badge { background-color: #1b813e; padding: 0 6px; border-radius: 2px; font-weight: bold; display: flex; align-items: center; gap: 4px; }
     </style>
 </head>
 <body>
 
+    <!-- BARRA SUPERIOR DE VENTANA -->
     <div class="title-bar">
         <div class="title-left">
-            <img src="https://code.visualstudio.com/favicon.ico" alt="VS Code Logo">
+            <img src="https://code.visualstudio.com/favicon.ico" alt="Logo">
             <div class="nav-controls">
                 <i class="codicon codicon-arrow-left"></i>
                 <i class="codicon codicon-arrow-right"></i>
             </div>
         </div>
         <div class="title-center" id="moving-title-indicator">
-            <i class="codicon codicon-vscode"></i> Visual Studio Code - Inicio
+            <i class="codicon codicon-vscode"></i> Visual Studio Code
         </div>
         <div class="title-right">
             <i class="codicon codicon-layout-sidebar-left"></i>
@@ -173,8 +166,10 @@
         </div>
     </div>
 
+    <!-- CONTENEDOR PRINCIPAL -->
     <div class="main-container">
         
+        <!-- BARRA DE ACTIVIDADES -->
         <div class="activity-bar">
             <div class="activity-top">
                 <div class="act-icon active" data-target="panel-explorer" title="Explorador"><i class="codicon codicon-files"></i></div>
@@ -183,11 +178,12 @@
                 <div class="act-icon" data-target="panel-debug" title="Ejecutar y depurar"><i class="codicon codicon-debug-alt"></i></div>
             </div>
             <div class="activity-bottom">
-                <div class="act-icon" title="Perfil"><i class="codicon codicon-account"></i></div>
+                <div class="act-icon" title="Cuentas"><i class="codicon codicon-account"></i></div>
                 <div class="act-icon" title="Configuración"><i class="codicon codicon-settings-gear"></i></div>
             </div>
         </div>
 
+        <!-- BARRA LATERAL -->
         <div class="sidebar">
             <div id="panel-explorer" class="panel-content active">
                 <div class="sidebar-header">
@@ -196,67 +192,45 @@
                 </div>
                 
                 <div class="sidebar-section-title">
-                    <span>SIN CARPETA ABIERTA</span>
+                    <span>ESPACIO DE TRABAJO</span>
                     <div class="section-actions-grey">
                         <i class="codicon codicon-new-file" onclick="openNamingModal()" title="Nuevo archivo"></i>
-                        <i class="codicon codicon-new-folder" onclick="alert('Carpetas administradas por volumen local')" title="Nueva carpeta"></i>
-                        <i class="codicon codicon-refresh" onclick="renderFileTree()" title="Refrescar"></i>
+                        <i class="codicon codicon-refresh" onclick="renderFileTree()" title="Actualizar"></i>
                     </div>
                 </div>
 
                 <div class="empty-explorer-container" id="empty-sidebar-view">
-                    <div class="empty-explorer-text">Aún no has abierto una carpeta o creado ficheros en tu espacio de trabajo actual.</div>
-                    <button class="btn-sidebar-action" onclick="openNamingModal()">Abrir / Crear Archivo</button>
-                    <button class="btn-sidebar-secondary" onclick="document.getElementById('welcome-panel').style.display='flex'">Página de Bienvenida</button>
+                    <div class="empty-explorer-text">Aún no hay archivos creados en tu entorno virtual.</div>
+                    <button class="btn-sidebar-action" onclick="openNamingModal()">Crear Archivo</button>
                 </div>
 
                 <div class="file-tree" id="file-list-container"></div>
             </div>
             
             <div id="panel-search" class="panel-content"><div class="sidebar-header"><span>BUSCAR</span></div></div>
-            <div id="panel-git" class="panel-content"><div class="sidebar-header"><span>GIT SCM</span></div></div>
-            <div id="panel-debug" class="panel-content"><div class="sidebar-header"><span>RUN & DEBUG</span></div></div>
+            <div id="panel-git" class="panel-content"><div class="sidebar-header"><span>CONTROL DE FUENTES</span></div></div>
+            <div id="panel-debug" class="panel-content"><div class="sidebar-header"><span>DEPURACIÓN</span></div></div>
         </div>
 
+        <!-- EDITOR Y PANTALLA DE BIENVENIDA -->
         <div class="editor-area">
             <div class="tabs-container" id="tabs-bar" style="display: none;"></div>
 
             <div class="welcome-screen" id="welcome-panel">
                 <div class="welcome-left">
                     <h1 class="welcome-title">Visual Studio Code</h1>
-                    <p class="welcome-subtitle">Edición de código profesional. Optimizada sin cuentas externas.</p>
+                    <p class="welcome-subtitle">Edición de código libre, rápido y optimizado para navegador.</p>
                     
-                    <div class="welcome-grid">
-                        <div class="welcome-group">
-                            <div class="group-title">Comenzar</div>
-                            
-                            <div class="welcome-blue-layout">
-                                <button class="btn-welcome-primary" onclick="openNamingModal()">
-                                    <i class="codicon codicon-new-file"></i> Nuevo archivo...
-                                </button>
-                                <button class="btn-welcome-primary" onclick="openNamingModal()">
-                                    <i class="codicon codicon-folder-opened"></i> Abrir carpeta de trabajo local...
-                                </button>
-                                <button class="btn-welcome-primary" onclick="alert('Repositorio Git virtualizado configurado localmente.')">
-                                    <i class="codicon codicon-repo-clone"></i> Clonar repositorio Git...
-                                </button>
-                            </div>
+                    <div class="welcome-group">
+                        <div class="group-title">Iniciar</div>
+                        <div class="welcome-blue-layout">
+                            <button class="btn-welcome-primary" onclick="openNamingModal()">
+                                <i class="codicon codicon-new-file"></i> Nuevo archivo...
+                            </button>
+                            <button class="btn-welcome-primary" onclick="createDefaultProject()">
+                                <i class="codicon codicon-folder-opened"></i> Cargar proyecto web básico (HTML/CSS/JS)
+                            </button>
                         </div>
-
-                        <div class="welcome-group">
-                            <div class="group-title">Ficheros Recientes</div>
-                            <div id="recent-list" style="display:flex; flex-direction:column; gap:6px;">
-                                <span style="font-size: 13px; color: #6a6a6a; padding-left: 2px;">No hay documentos recientes. Crea uno para empezar.</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="welcome-right">
-                    <div class="group-title">Flujos de Trabajo</div>
-                    <div class="walkthrough-card" onclick="openNamingModal()">
-                        <div class="walkthrough-title">Soporte de Extensiones Nativas</div>
-                        <div class="walkthrough-desc">Crea un archivo acabado en las extensiones oficiales para inicializar el resaltado exacto de Microsoft.</div>
                     </div>
                 </div>
             </div>
@@ -264,43 +238,49 @@
             <div id="monaco-root"></div>
         </div>
 
+        <!-- MODAL DE CREACIÓN DE ARCHIVOS -->
         <div class="app-modal" id="naming-modal">
             <div class="modal-box">
                 <div class="modal-header">Nuevo Archivo</div>
                 <div class="modal-body">
-                    <span style="font-size: 13px; color: #cccccc;">Introduce nombre con extensión (.js, .html, .css, .json):</span>
-                    <input type="text" id="modal-input-name" placeholder="ejemplo: index.js" autocomplete="off">
+                    <span style="font-size: 12px; color: #ccc;">Nombre del archivo (ej. index.html, style.css, script.js):</span>
+                    <input type="text" id="modal-input-name" placeholder="index.html" autocomplete="off">
                 </div>
                 <div class="modal-footer">
                     <button class="btn-secondary" onclick="closeNamingModal()">Cancelar</button>
-                    <button class="btn-sidebar-action" style="padding: 6px 14px;" onclick="confirmFileCreation()">Confirmar</button>
+                    <button class="btn-sidebar-action" onclick="confirmFileCreation()">Crear</button>
                 </div>
             </div>
         </div>
 
     </div>
 
+    <!-- BARRA DE ESTADO INFERIOR CON LIVE SERVER -->
     <div class="status-bar">
         <div class="status-left">
-            <div class="status-item" style="background-color: #2b2b2b;"><i class="codicon codicon-remote"></i></div>
+            <div class="status-item"><i class="codicon codicon-remote"></i></div>
             <div class="status-item"><i class="codicon codicon-git-branch"></i> main</div>
-            <div class="status-item"><i class="codicon codicon-sync"></i> Sincronizado</div>
+            <div class="status-item"><i class="codicon codicon-sync"></i></div>
+            <!-- BOTÓN LIVE SERVER INTEGRADO -->
+            <div class="status-item live-server-badge" onclick="runLiveServer()" title="Hacer clic para abrir Live Server en una pestaña nueva">
+                <i class="codicon codicon-broadcast"></i> <span id="live-server-text">Port: 5500</span>
+            </div>
         </div>
         <div class="status-right">
-            <div class="status-item">UTF-8</div>
             <div class="status-item" id="syntax-indicator">Plain Text</div>
+            <div class="status-item">UTF-8</div>
             <div class="status-item"><i class="codicon codicon-bell"></i></div>
         </div>
     </div>
 
     <script>
         let editorInstance = null;
-        let workspaceFiles = JSON.parse(localStorage.getItem('vscode_ultimate_workspace')) || {};
+        let workspaceFiles = JSON.parse(localStorage.getItem('vscode_mcuho_workspace')) || {};
         let currentActiveFile = null;
 
         require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.39.0/min/vs' } });
 
-        // Intercambio reactivo de paneles laterales
+        // Cambio de pestañas en la barra lateral
         const actIcons = document.querySelectorAll('.activity-top .act-icon');
         actIcons.forEach(icon => {
             icon.addEventListener('click', () => {
@@ -313,17 +293,15 @@
 
         function initWorkspace() {
             renderFileTree();
-            updateRecentList();
             const keys = Object.keys(workspaceFiles);
             if (keys.length > 0) openFile(keys[0]);
         }
 
-        // RETORNA EL ICONO REAL SEGÚN LA EXTENSIÓN CON SU ESTILO DE ÚLTIMA VERSIÓN
         function getOfficialIconHTML(filename) {
-            if (filename.endsWith('.js')) return `<i class="icon-js" style="font-family:sans-serif; font-weight:bold;">JS</i>`;
-            if (filename.endsWith('.html')) return `<i class="codicon codicon-code icon-html"></i>`; // Ganchos/etiquetas angulares reales
-            if (filename.endsWith('.css')) return `<i class="codicon codicon-symbol-keyword icon-css"></i>`; // Símbolo almohadilla/numeral
-            if (filename.endsWith('.json')) return `<i class="codicon codicon-json icon-json"></i>`; // Llaves estructuradas
+            if (filename.endsWith('.js')) return `<i class="codicon codicon-file-code icon-js"></i>`;
+            if (filename.endsWith('.html')) return `<i class="codicon codicon-file-code icon-html"></i>`;
+            if (filename.endsWith('.css')) return `<i class="codicon codicon-file-code icon-css"></i>`;
+            if (filename.endsWith('.json')) return `<i class="codicon codicon-json icon-json"></i>`;
             return `<i class="codicon codicon-file"></i>`;
         }
 
@@ -357,25 +335,10 @@
             }
         }
 
-        function updateRecentList() {
-            const recentList = document.getElementById('recent-list');
-            const fileKeys = Object.keys(workspaceFiles);
-            if(fileKeys.length > 0) {
-                recentList.innerHTML = "";
-                fileKeys.slice(-3).forEach(filename => {
-                    const action = document.createElement('div');
-                    action.className = "welcome-action";
-                    action.innerHTML = `${getOfficialIconHTML(filename)} ${filename}`;
-                    action.onclick = () => openFile(filename);
-                    recentList.appendChild(action);
-                });
-            }
-        }
-
         function openNamingModal() {
             const modal = document.getElementById('naming-modal');
             const input = document.getElementById('modal-input-name');
-            input.value = "index.js";
+            input.value = "index.html";
             modal.style.display = "flex";
             input.focus();
         }
@@ -387,21 +350,27 @@
             let filename = input.value.trim();
             if (!filename) return;
 
-            if (workspaceFiles[filename]) {
-                alert("El archivo ya existe.");
-                return;
+            if (!workspaceFiles[filename]) {
+                workspaceFiles[filename] = {
+                    content: filename.endsWith('.html') ? "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Mi Web</title>\n</head>\n<body>\n    <h1>¡Hola desde VS Code Web!</h1>\n</body>\n</html>" : `// Archivo: ${filename}\n`,
+                    language: getLanguageMode(filename)
+                };
+                localStorage.setItem('vscode_mcuho_workspace', JSON.stringify(workspaceFiles));
             }
-
-            workspaceFiles[filename] = {
-                content: filename.endsWith('.html') ? "\n<!DOCTYPE html>\n<html>\n<body>\n\n</body>\n</html>" : `// Entorno de desarrollo: ${filename}\n\n`,
-                language: getLanguageMode(filename)
-            };
             
-            localStorage.setItem('vscode_ultimate_workspace', JSON.stringify(workspaceFiles));
             closeNamingModal();
             renderFileTree();
-            updateRecentList();
             openFile(filename);
+        }
+
+        function createDefaultProject() {
+            workspaceFiles = {
+                "index.html": { content: "<!DOCTYPE html>\n<html>\n<head>\n    <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n    <h1>Proyecto en Vivo con Live Server 🚀</h1>\n    <script src=\"app.js\"><\/script>\n</body>\n</html>", language: "html" },
+                "style.css": { content: "body { background: #121212; color: #fff; font-family: sans-serif; text-align: center; margin-top: 50px; }", language: "css" },
+                "app.js": { content: "console.log('Live Server funcionando correctamente.');", language: "javascript" }
+            };
+            localStorage.setItem('vscode_mcuho_workspace', JSON.stringify(workspaceFiles));
+            initWorkspace();
         }
 
         function openFile(filename) {
@@ -419,7 +388,7 @@
                 </div>
             `;
 
-            document.getElementById('moving-title-indicator').innerHTML = `src > ${filename}`;
+            document.getElementById('moving-title-indicator').innerHTML = `workspace > ${filename}`;
             document.getElementById('syntax-indicator').innerText = workspaceFiles[filename].language.toUpperCase();
 
             require(['vs/editor/editor.main'], function () {
@@ -428,15 +397,15 @@
                         value: workspaceFiles[filename].content,
                         language: workspaceFiles[filename].language,
                         theme: 'vs-dark',
-                        fontFamily: '"Cascadia Code", "Fira Code", "Segoe UI", monospace',
-                        fontSize: 15,
+                        fontFamily: '"Cascadia Code", "Fira Code", monospace',
+                        fontSize: 14,
                         automaticLayout: true
                     });
 
                     editorInstance.onDidChangeModelContent(() => {
                         if (currentActiveFile) {
                             workspaceFiles[currentActiveFile].content = editorInstance.getValue();
-                            localStorage.setItem('vscode_ultimate_workspace', JSON.stringify(workspaceFiles));
+                            localStorage.setItem('vscode_mcuho_workspace', JSON.stringify(workspaceFiles));
                         }
                     });
                 } else {
@@ -449,7 +418,7 @@
                     newModel.onDidChangeModelContent(() => {
                         if (currentActiveFile) {
                             workspaceFiles[currentActiveFile].content = editorInstance.getValue();
-                            localStorage.setItem('vscode_ultimate_workspace', JSON.stringify(workspaceFiles));
+                            localStorage.setItem('vscode_mcuho_workspace', JSON.stringify(workspaceFiles));
                         }
                     });
                 }
@@ -466,8 +435,39 @@
             currentActiveFile = null;
             document.getElementById('tabs-bar').style.display = 'none';
             document.getElementById('welcome-panel').style.display = 'flex';
-            document.getElementById('moving-title-indicator').innerHTML = `<i class="codicon codicon-vscode"></i> Visual Studio Code - Inicio`;
+            document.getElementById('moving-title-indicator').innerHTML = `<i class="codicon codicon-vscode"></i> Visual Studio Code`;
             renderFileTree();
+        }
+
+        /* --- FUNCIÓN LIVE SERVER IN-MEMORY --- */
+        function runLiveServer() {
+            let htmlContent = "";
+            
+            // Si hay un index.html lo usamos, de lo contrario buscamos el primer html o un contenedor genérico
+            if (workspaceFiles["index.html"] && workspaceFiles["index.html"].content) {
+                htmlContent = workspaceFiles["index.html"].content;
+            } else {
+                const htmlFileKey = Object.keys(workspaceFiles).find(k => k.endsWith('.html'));
+                if (htmlFileKey) {
+                    htmlContent = workspaceFiles[htmlFileKey].content;
+                } else {
+                    alert("Crea o abre al menos un archivo .html para usar Live Server.");
+                    return;
+                }
+            }
+
+            // Inyectar CSS y JS dinámicamente si están abiertos en el entorno
+            if (workspaceFiles["style.css"]) {
+                htmlContent = htmlContent.replace('</head>', `<style>${workspaceFiles["style.css"].content}</style></head>`);
+            }
+            if (workspaceFiles["app.js"]) {
+                htmlContent = htmlContent.replace('</body>', `<script>${workspaceFiles["app.js"].content}<\/script></body>`);
+            }
+
+            // Abrir una pestaña emergente en el navegador simulando el servidor local 5500
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const blobUrl = URL.createObjectURL(blob);
+            window.open(blobUrl, '_blank');
         }
 
         window.onload = initWorkspace;
